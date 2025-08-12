@@ -9,18 +9,14 @@ interface PercentageSliderProps {
 
 const PercentageSlider = ({ value, onValueChange }: PercentageSliderProps) => {
   const SLIDER_WIDTH = "100%";
-
-  // Thumb pozisyonu (0 ile 1 arasında)
   const thumbPosition = (value / 100) * 130;
 
   return (
     <View style={styles.container}>
-      {/* Yüzde balonu */}
       <View style={[styles.bubble, { left: thumbPosition }]}>
         <Text style={styles.bubbleText}>{value}%</Text>
       </View>
 
-      {/* Slider */}
       <Slider
         style={{ width: SLIDER_WIDTH, height: 40 }}
         minimumValue={0}
