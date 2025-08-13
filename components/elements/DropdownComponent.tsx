@@ -7,9 +7,10 @@ interface DropdownProps {
     label: string;
     items: { label: string; value: string }[];
   };
+  onChange?: (value: string) => void;
 }
 
-const DropdownComponent = ({ data }: DropdownProps) => {
+const DropdownComponent = ({ data, onChange }: DropdownProps) => {
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
 
@@ -30,6 +31,7 @@ const DropdownComponent = ({ data }: DropdownProps) => {
         onChange={(item) => {
           setValue(item.value);
           setIsFocus(false);
+          onChange?.(item.value);
         }}
         renderItem={(item) => (
           <View
@@ -64,6 +66,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   selectedTextStyle: {
-    fontSize: 16,
+    fontSize: 14,
   },
 });

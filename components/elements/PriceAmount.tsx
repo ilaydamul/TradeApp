@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -20,6 +20,13 @@ export default function PriceAmount({
   onChangeText?: (text: string) => void;
 }) {
   const [inputValue, setInputValue] = useState(value || "");
+
+  // Update local state when value prop changes
+  useEffect(() => {
+    if (value !== undefined) {
+      setInputValue(value);
+    }
+  }, [value]);
 
   const handleIncrement = () => {
     const currentValue = parseFloat(inputValue) || 0;

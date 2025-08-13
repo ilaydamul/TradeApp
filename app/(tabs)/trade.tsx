@@ -20,10 +20,12 @@ import { styles } from "../../constants/styles";
 
 export default function Trade() {
   const [activeTab, setActiveTab] = useState<"buy" | "sell">("buy");
-  const [price, setPrice] = useState("30113.80");
-  const [amount, setAmount] = useState("0.01");
+  const [price, setPrice] = useState("30.113");
+  const [amount, setAmount] = useState("");
   const [percentage, setPercentage] = useState(0);
   const [availableUSDT] = useState(1000);
+  const [selectedOrderBookNumber, setSelectedOrderBookNumber] = useState("5");
+  const [selectedUnit, setSelectedUnit] = useState("0.1");
 
   const handleOrderPress = () => {
     console.log("Order pressed");
@@ -47,80 +49,96 @@ export default function Trade() {
 
   const handlePriceChange = (newPrice: string) => {
     setPrice(newPrice);
-    calculateAmount();
   };
 
   const handleAmountChange = (newAmount: string) => {
     setAmount(newAmount);
-    calculatePercentage();
   };
 
   const handlePercentageChange = (newPercentage: number) => {
     setPercentage(newPercentage);
-    calculateAmountFromPercentage();
+    calculateAmountFromPercentage(newPercentage);
   };
 
-  const calculateAmount = () => {
+  const calculateAmountFromPercentage = (percentageValue:number) => {
     const priceValue = parseFloat(price) || 0;
-    const amountValue = parseFloat(amount) || 0;
-    const totalValue = priceValue * amountValue;
-
-    if (totalValue > availableUSDT) {
-      const newAmount = (availableUSDT / priceValue).toFixed(4);
-      setAmount(newAmount);
+    if (priceValue === 0) {
+      setAmount("0");
+      return;
     }
-  };
 
-  const calculatePercentage = () => {
-    const priceValue = parseFloat(price) || 0;
-    const amountValue = parseFloat(amount) || 0;
-    const totalValue = priceValue * amountValue;
-    const newPercentage = (totalValue / availableUSDT) * 100;
-    setPercentage(Math.min(newPercentage, 100));
-  };
+    const usdtToUse = (availableUSDT * percentageValue) / 100;
+    const calculatedAmount = usdtToUse / priceValue;
 
-  const calculateAmountFromPercentage = () => {
-    const priceValue = parseFloat(price) || 0;
-    const newAmount = ((availableUSDT * percentage) / 100 / priceValue).toFixed(
-      4
-    );
-    setAmount(newAmount);
+
+    setAmount(calculatedAmount.toFixed(4)); 
   };
 
   const getOutputValue = () => {
     const priceValue = parseFloat(price) || 0;
     const amountValue = parseFloat(amount) || 0;
-    return (priceValue * amountValue).toFixed(2);
+    return (priceValue * amountValue).toFixed(3);
   };
 
-  const dpData1 = [
+  const handleOrderBookChange = (value: string) => {
+    setSelectedOrderBookNumber(value);
+  };
+
+  const handleUnitChange = (value: string) => {
+    setSelectedUnit(value);
+  };
+
+  const getFilteredPriceListData = () => {
+    const limit = parseInt(selectedOrderBookNumber);
+    const sellOrders = priceListData
+      .filter((item) => item.type === "sell")
+      .slice(0, limit);
+    const buyOrders = priceListData
+      .filter((item) => item.type === "buy")
+      .slice(0, limit);
+    return [...sellOrders, ...buyOrders];
+  };
+
+  const formatPrice = (price: string, unit: string) => {
+    let numericPrice = parseFloat(price.replace(/,/g, ""));
+    const unitNum = parseFloat(unit);
+
+    if (unit === "0") {
+      return Math.round(numericPrice).toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      });
+    }
+
+    if (!isNaN(unitNum)) {
+      numericPrice = Math.round(numericPrice / unitNum) * unitNum;
+    }
+
+    return numericPrice.toLocaleString("en-US", {
+      minimumFractionDigits: unit.split(".")[1]?.length || 0,
+      maximumFractionDigits: unit.split(".")[1]?.length || 0,
+    });
+  };
+
+  const orderBookData = [
     {
-      label: "10",
+      label: "5",
       items: [
-        { label: "10", value: "1" },
-        { label: "11", value: "2" },
-        { label: "12", value: "3" },
-        { label: "13", value: "4" },
-        { label: "14", value: "5" },
-        { label: "15", value: "6" },
-        { label: "16", value: "7" },
-        { label: "17", value: "8" },
+        { label: "5", value: "5" },
+        { label: "10", value: "10" },
+        { label: "15", value: "15" },
       ],
     },
   ];
 
-  const dpData2 = [
+  const unitData = [
     {
-      label: "0.01",
+      label: "0.1",
       items: [
-        { label: "0.01", value: "1" },
-        { label: "0.02", value: "2" },
-        { label: "0.03", value: "3" },
-        { label: "0.04", value: "4" },
-        { label: "0.05", value: "5" },
-        { label: "0.06", value: "6" },
-        { label: "0.07", value: "7" },
-        { label: "0.08", value: "8" },
+        { label: "0", value: "0" },
+        { label: "0.1", value: "0.1" },
+        { label: "0.01", value: "0.01" },
+        { label: "0.001", value: "0.001" },
       ],
     },
   ];
@@ -152,6 +170,21 @@ export default function Trade() {
     { price: "30,113.45", amount: "0.8901", type: "sell" },
     { price: "30,113.40", amount: "0.9012", type: "sell" },
     { price: "30,113.35", amount: "1.0123", type: "sell" },
+    { price: "30,113.30", amount: "1.1234", type: "sell" },
+    { price: "30,113.25", amount: "1.2345", type: "sell" },
+    { price: "30,113.20", amount: "1.3456", type: "sell" },
+    { price: "30,113.15", amount: "1.4567", type: "sell" },
+    { price: "30,113.10", amount: "1.5678", type: "sell" },
+    { price: "30,113.05", amount: "1.6789", type: "sell" },
+    { price: "30,113.00", amount: "1.7890", type: "sell" },
+    { price: "30,112.95", amount: "1.8901", type: "sell" },
+    { price: "30,112.90", amount: "1.9012", type: "sell" },
+    { price: "30,112.85", amount: "2.0123", type: "sell" },
+    { price: "30,112.80", amount: "2.1234", type: "sell" },
+    { price: "30,112.75", amount: "2.2345", type: "sell" },
+    { price: "30,112.70", amount: "2.3456", type: "sell" },
+    { price: "30,112.65", amount: "2.4567", type: "sell" },
+    { price: "30,112.60", amount: "2.5678", type: "sell" },
 
     { price: "30,113.30", amount: "1.1234", type: "buy" },
     { price: "30,113.25", amount: "1.2345", type: "buy" },
@@ -163,6 +196,21 @@ export default function Trade() {
     { price: "30,112.95", amount: "1.8901", type: "buy" },
     { price: "30,112.90", amount: "1.9012", type: "buy" },
     { price: "30,112.85", amount: "2.0123", type: "buy" },
+    { price: "30,112.80", amount: "2.1234", type: "buy" },
+    { price: "30,112.75", amount: "2.2345", type: "buy" },
+    { price: "30,112.70", amount: "2.3456", type: "buy" },
+    { price: "30,112.65", amount: "2.4567", type: "buy" },
+    { price: "30,112.60", amount: "2.5678", type: "buy" },
+    { price: "30,112.55", amount: "2.6789", type: "buy" },
+    { price: "30,112.50", amount: "2.7890", type: "buy" },
+    { price: "30,112.45", amount: "2.8901", type: "buy" },
+    { price: "30,112.40", amount: "2.9012", type: "buy" },
+    { price: "30,112.35", amount: "3.0123", type: "buy" },
+    { price: "30,112.30", amount: "3.1234", type: "buy" },
+    { price: "30,112.25", amount: "3.2345", type: "buy" },
+    { price: "30,112.20", amount: "3.3456", type: "buy" },
+    { price: "30,112.15", amount: "3.4567", type: "buy" },
+    { price: "30,112.10", amount: "3.5678", type: "buy" },
   ];
 
   return (
@@ -211,8 +259,14 @@ export default function Trade() {
                 styles.mt5,
               ]}
             >
-              <DropdownComponent data={dpData1[0]} />
-              <DropdownComponent data={dpData2[0]} />
+              <DropdownComponent
+                data={orderBookData[0]}
+                onChange={handleOrderBookChange}
+              />
+              <DropdownComponent
+                data={unitData[0]}
+                onChange={handleUnitChange}
+              />
             </View>
 
             <View style={[styles.flexRow, styles.justifyBetween, styles.mt10]}>
@@ -221,10 +275,10 @@ export default function Trade() {
             </View>
 
             <View>
-              {priceListData.map((item, index) => (
+              {getFilteredPriceListData().map((item, index) => (
                 <TradePriceListItem
                   key={index}
-                  price={item.price}
+                  price={formatPrice(item.price, selectedUnit)}
                   amount={item.amount}
                   type={item.type}
                 />
@@ -270,14 +324,18 @@ export default function Trade() {
                 onChangeText={handleAmountChange}
               />
 
-               <PercentageSlider 
+              <PercentageSlider
                 value={percentage}
                 onValueChange={handlePercentageChange}
+                
               />
-              
-              <OutputInput placeholder={getOutputValue()}  rightLabel="USDT" />
+
+              <OutputInput placeholder={getOutputValue()} rightLabel="USDT" />
               <View style={styles.mt15}></View>
-              <Btn title={`${activeTab === "buy" ? "Buy" : "Sell"} BTC`}  onPress={handleBuyPress} />
+              <Btn
+                title={`${activeTab === "buy" ? "Buy" : "Sell"} BTC`}
+                onPress={handleBuyPress}
+              />
             </View>
           </View>
         </View>
